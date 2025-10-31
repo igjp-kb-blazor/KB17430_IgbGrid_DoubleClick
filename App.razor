@@ -1,0 +1,49 @@
+﻿@inject IJSRuntime JS
+<div style="max-width: 600px; margin: auto; padding: 24px; display: flex; flex-direction: column; gap: 24px;">
+    <IgbGrid @ref="grid"
+             Data="_people"
+             PrimaryKey="@nameof(Person.Id)"
+             AutoGenerate="false"
+             DoubleClick="OnDoubleClick">
+        <IgbColumn Field="@nameof(Person.Name)" Header="氏名"></IgbColumn>
+        <IgbColumn Field="@nameof(Person.Age)" Header="年齢" DataType="GridColumnDataType.Number"></IgbColumn>
+        <IgbColumn Field="@nameof(Person.JobTitle)" Header="職種"></IgbColumn>
+		<IgbColumn Field="@nameof(Person.HireDate)" Header="入社日" DataType="GridColumnDataType.Date"></IgbColumn>
+    </IgbGrid>
+</div>
+
+@code {
+    private IgbGrid? grid;
+
+    private async Task OnDoubleClick(IgbGridCellEventArgs args)
+    {
+        // ダブルクリックされた行の ID を取得
+        if (!int.TryParse(args.Detail.Cell.Id.RowID, out int rowId)) return;
+
+        // データソースから該当の Person を取得
+        var person = _people.FirstOrDefault(p => p.Id == rowId);
+        if (person is null) return;
+
+        // JavaScript でアラート表示
+        await JS.InvokeVoidAsync("alert",
+            $"氏名: {person.Name}\n年齢: {person.Age}\n職種: {person.JobTitle}\n入社日: {person.HireDate:yyyy/MM/dd}");
+    }
+
+    public class Person
+    {
+        public int Id { get; set; }
+        public string? Name { get; set; }
+        public int Age { get; set; }
+        public string? JobTitle { get; set; }
+		public DateTime? HireDate { get; set; }
+    }
+
+    private List<Person> _people = new()
+    {
+		new() { Id = 1, Name = "Bob", Age = 30, JobTitle = "Developer", HireDate = new DateTime(2020, 1, 15) },
+		new() { Id = 2, Name = "Alice", Age = 25, JobTitle = "Support", HireDate = new DateTime(2021, 6, 1) },
+		new() { Id = 3, Name = "John", Age = 40, JobTitle = "Manager", HireDate = new DateTime(2018, 3, 20) },
+		new() { Id = 4, Name = "Emily", Age = 35, JobTitle = "Marketing", HireDate = new DateTime(2019, 11, 5) },
+		new() { Id = 5, Name = "David", Age = 28, JobTitle = "Sales", HireDate = new DateTime(2022, 2, 10) },
+    };
+}
